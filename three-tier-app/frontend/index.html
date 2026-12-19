@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 14px; }
+    li { padding: 8px 0; border-bottom: 1px solid #ddd; list-style: none; }
+    ul { padding: 0; }
+    small { color: #777; }
+  </style>
+</head>
+<body>
+  <h1>Notes</h1>
+  <form id="f"><input id="t" placeholder="Write a note..." required><button>Add</button></form>
+  <ul id="list"></ul>
+  <script>
+    const list = document.getElementById('list');
+    async function load() {
+      const res = await fetch('/api/notes');
+      const notes = await res.json();
+      list.innerHTML = '';
+      notes.forEach(n => {
+        const li = document.createElement('li');
+        li.textContent = n.text + ' ';
+        const s = document.createElement('small');
+        s.textContent = new Date(n.created_at).toLocaleString();
+        li.appendChild(s);
+        list.appendChild(li);
+      });
+    }
+    document.getElementById('f').addEventListener('submit', async e => {
+      e.preventDefault();
+      const t = document.getElementById('t');
+      await fetch('/api/notes', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ text: t.value }) });
+      t.value = ''; load();
+    });
+    load();
+  </script>
+</body>
+</html>
