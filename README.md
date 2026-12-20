@@ -1,13 +1,11 @@
 # Re-architecting-app-project
-This project is a simple 3 tier node app deployed on a single AWS server, then re-architect the app on aws to use rds for database, public subnet for frontend and private subnet for the backend api
+This project is a simple 3 tier node app deployed initially on a single AWS server, then re-architected the app to use rds for database, public subnet for frontend and private subnet for the backend api.
 
-The zip, three-tier-app.zip, holds a notes app with three tiers:
+Presentation tier: is frontend/index.html served by Nginx.  
+Logic tier: has backend/server.js, an Express API with GET/POST /api/notes and /api/health.  
+Data tier: uses PostgreSQL, with the notes table created automatically on startup.
 
-Presentation: frontend/index.html served by Nginx.  
-Logic: backend/server.js, an Express API with GET/POST /api/notes and /api/health.  
-Data: PostgreSQL, with the notes table created automatically on startup.
-
-Nginx serves the page and proxies /api/ to the backend, so the browser only ever talks to the frontend server. That is what makes the later split easy. The README in the zip has the single-server deploy commands for an Ubuntu EC2 instance.
+Nginx serves the page and proxies /api/ to the backend, so the browser only ever talks to the frontend server. That is what makes the later split easy. There is a  README in the three-tier-app folder for the single-server deploy commands using an Ubuntu EC2 instance.
 
 ## Re-architecting on AWS
 
@@ -53,17 +51,34 @@ Store the DB password in Secrets Manager or SSM Parameter Store rather than in a
 
 Launch an EC2 instance in a private app subnet with no public IP and sg-backend.
 Connect through SSM Session Manager.  
-Install Node and pm2, then get the code onto the instance. Use git clone through the NAT, or pull the zip from S3.  
-Create backend/.env:
+Install Node and pm2, then get the code onto the instance. Use git clone through the NAT, or pull the zip from S3. 
+```
+sudo apt update && sudo apt install -y postgresql nodejs npm git
+sudo npm i -g pm2
+git clone https://github.com/ProfAkymbo/Re-architecting-app-project.git
+```
+Create backend/.env: 
+```
+cd backend && cp .env.example .env   # edit the .env as follows
+```
 DB_HOST=<rds-endpoint>
 DB_USER=appuser
 DB_PASSWORD=<from secrets>
 DB_NAME=notesdb
-DB_SSL=true. 
-Run npm install and pm2 start server.js, then check curl localhost:3000/api/health. It should return {"status":"ok"}, which confirms the backend can reach RDS.  
+DB_SSL=true  
+
+Run npm install and pm2 start server.js,   
+```
+npm install
+pm2 start server.js --name notes-api && pm2 save && pm2 startup
+```
+then check curl localhost:3000/api/health. It should return {"status":"ok"}, which confirms the backend can reach RDS. or run this to confirm
+```
+PGSSLMODE=require psql -h notes-db.c1eugkg6mz7h.eu-north-1.rds.amazonaws.com -U postgres -d postgres
+```
 Note the instance's private IP, e.g. 10.0.11.25.
 
-### Step 5: Migrate the existing data
+### Step 5: Migrate the existing data if needed
 
 On the old server, run pg_dump -U appuser notesdb > notes.sql.
 Move the file to the backend instance (via S3 works well).
@@ -73,9 +88,19 @@ Restore it with psql -h <rds-endpoint> -U appuser -d notesdb -f notes.sql. Insta
 
 Launch an EC2 instance in a public subnet with sg-frontend and a public IP (an Elastic IP is better).
 Install Nginx and copy index.html to /var/www/app.
-In nginx.conf, change the proxy target to the backend's private IP:
-proxy_pass http://10.0.11.25:3000;
-Run sudo nginx -t && sudo systemctl reload nginx.
+```
+sudo apt update && sudo apt install -y nginx git
+git clone https://github.com/ProfAkymbo/Re-architecting-app-project.git
+cd Re-architecting-app-project/three-tier-app/
+sudo mkdir -p /var/www/app && sudo cp frontend/index.html /var/www/app/
+```
+In nginx.conf, change the proxy target to the backend's private IP: proxy_pass http://10.0.11.25:3000;
+```
+sudo cp frontend/nginx.conf /etc/nginx/sites-available/app
+sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
 
 ### Step 7: Test and cut over
 
