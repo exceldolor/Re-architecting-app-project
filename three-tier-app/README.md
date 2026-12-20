@@ -4,11 +4,11 @@ Tiers: Nginx + static HTML (presentation) -> Node/Express (logic) -> PostgreSQL 
 
 ## Deploy on one EC2 instance (Ubuntu 22.04/24.04, security group: 22 from your IP, 80 from anywhere)
 
-sudo apt update && sudo apt install -y nginx postgresql nodejs npm
+sudo apt update && sudo apt install -y nginx postgresql nodejs npm  
 sudo npm i -g pm2
 
 # Database
-sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD 'change_me';"
+sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD 'change_me';"  
 sudo -u postgres psql -c "CREATE DATABASE notesdb OWNER appuser;"
 
 # Backend
