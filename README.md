@@ -55,7 +55,7 @@ Install Node and pm2, then get the code onto the instance. Use git clone through
 ```
 sudo apt update && sudo apt install -y postgresql nodejs npm git
 sudo npm i -g pm2
-git clone https://github.com/ProfAkymbo/Re-architecting-app-project.git
+git clone https://github.com/exceldolor/Re-architecting-app-project.git
 ```
 Create backend/.env: 
 ```
@@ -75,6 +75,8 @@ pm2 start server.js --name notes-api && pm2 save && pm2 startup
 then check curl localhost:3000/api/health. It should return {"status":"ok"}, which confirms the backend can reach RDS. or run this to confirm
 ```
 PGSSLMODE=require psql -h notes-db.c1eugkg6mz7h.eu-north-1.rds.amazonaws.com -U postgres -d postgres
+
+psql -h db.cy3wmuom4tq6.us-east-1.rds.amazonaws.com -U postgres -d postgres -p 5432
 ```
 Note the instance's private IP, e.g. 10.0.11.25.
 
