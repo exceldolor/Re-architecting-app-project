@@ -98,7 +98,7 @@ In nginx.conf, change the proxy target to the backend's private IP: proxy_pass h
 ```
 sudo cp frontend/nginx.conf /etc/nginx/sites-available/app
 sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
-sudo rm -f /etc/nginx/sites-enabled/default
+sudo rm -f /etc/nginx/sites-enabled/default0
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -107,6 +107,34 @@ sudo nginx -t && sudo systemctl reload nginx
 Open http://<frontend-public-ip>, add a note, and check it appears.  
 Confirm the backend and RDS are not reachable from the internet.  
 Point your domain at the new frontend using Route 53, then shut down the old single server once you're happy.
+
+### step 8: create Web-server 2 for portfoilo
+Implementation Steps
+
+Created an AWS EC2 instance.
+
+Configured SSH and HTTP security group rules.
+
+Connected to the Ubuntu instance through SSH.
+
+Updated Ubuntu packages.
+
+### installed and enabled Apache2 copy the code bellow
+
+#!/bin/bash
+# Update package lists
+sudo apt-get update -y
+# Install Apache
+sudo apt-get install apache2 -y
+# Enable Apache to start on boot
+sudo systemctl enable apache2
+# Start Apache service
+sudo systemctl start apache2
+
+Created a custom HTML portfolio webpage.
+cd /var/www/html
+paste the profolio html file * sudo nano index.htlm
+Tested web server availability using a browser and curl.
 
 ### Step 8: Recommended improvements
 
