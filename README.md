@@ -17,9 +17,9 @@ Internet → [Public subnet: Nginx frontend EC2] → [Private subnet: Node API E
 
 Create a VPC with CIDR 10.0.0.0/16.  
 Create six subnets across two AZs (RDS requires a subnet group spanning at least two AZs):  
-Public: 10.0.1.0/24 (AZ a) and 10.0.2.0/24 (AZ b). 
-Private app: 10.0.11.0/24 and 10.0.12.0/24.  
-Private DB: 10.0.21.0/24 and 10.0.22.0/24. 
+Public: 10.0.10.0/24 (AZ a) and 10.0.11.0/24 (AZ b). 
+Private app: 10.0.20.0/24 and 10.0.21.0/24.  
+Private DB: 10.0.20.0/24 and 10.0.31.0/24. 
 Create an Internet Gateway and attach it to the VPC.  
 Create a NAT Gateway in a public subnet, with an Elastic IP. The private backend needs it to install packages.  
 Create route tables:
@@ -92,7 +92,7 @@ Launch an EC2 instance in a public subnet with sg-frontend and a public IP (an E
 Install Nginx and copy index.html to /var/www/app.
 ```
 sudo apt update && sudo apt install -y nginx git
-git clone https://github.com/ProfAkymbo/Re-architecting-app-project.git
+git clone https://github.com/exceldolor/Re-architecting-app-project.git
 cd Re-architecting-app-project/three-tier-app/
 sudo mkdir -p /var/www/app && sudo cp frontend/index.html /var/www/app/
 ```
@@ -111,7 +111,7 @@ Confirm the backend and RDS are not reachable from the internet.
 Point your domain at the new frontend using Route 53, then shut down the old single server once you're happy.
 
 ### step 8: create Web-server 2 for portfoilo
-Implementation Steps
+**Implementation Steps**
 
 Created an AWS EC2 instance.
 
@@ -121,7 +121,7 @@ Connected to the Ubuntu instance through SSH.
 
 Updated Ubuntu packages.
 
-### installed and enabled Apache2 copy the code bellow
+**### installed and enabled Apache2 copy the code bellow**
 
 #!/bin/bash
 # Update package lists
