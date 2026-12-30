@@ -138,7 +138,7 @@ cd /var/www/html
 paste the profolio html file * sudo nano index.htlm
 Tested web server availability using a browser and curl.
 
-### Step 8: Recommended improvements
+### Step 9: Recommended improvements
 
 Put an Application Load Balancer in front of the frontend, with an ACM certificate for HTTPS.  
 Then you can run frontend instances in both public subnets.  
